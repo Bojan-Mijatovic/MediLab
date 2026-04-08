@@ -36,6 +36,12 @@ class OrderServiceTest {
     }
 
     @Test
+    void aTestChosenTwiceIsDoneOnce() {
+        OrderView o = service.create(request(2, "GLU", "glu", "TSH"));
+        assertThat(o.exams()).extracting(OrderView.ExamRef::code).containsExactly("GLU", "TSH");
+    }
+
+    @Test
     void rejectsAPatientThatIsNotInMediAgenda() {
         assertThatThrownBy(() -> service.create(request(999, "GLU")))
                 .isInstanceOf(BadRequestException.class)

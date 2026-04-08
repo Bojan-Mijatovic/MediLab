@@ -37,7 +37,8 @@ public class OrderService {
     public OrderView create(OrderRequest request) {
         PatientInfo patient = mediAgenda.patient(request.patientId())
                 .orElseThrow(() -> new BadRequestException("patientId: patient " + request.patientId() + " is not in the MediAgenda registry"));
-        List<String> codes = request.examCodes().stream().map(c -> c.trim().toUpperCase(Locale.ROOT)).toList();
+        // The same test can come from a profile and be ticked by hand as well: it is done (and charged) once.
+        List<String> codes = request.examCodes().stream().map(c -> c.trim().toUpperCase(Locale.ROOT)).distinct().toList();
         Map<String, Exam> catalog = exams.findAllById(codes).stream().filter(Exam::isActive).collect(Collectors.toMap(Exam::getCode, Function.identity()));
         List<String> unknown = codes.stream().filter(c -> !catalog.containsKey(c)).toList();
         if (!unknown.isEmpty()) throw new BadRequestException("examCodes: not in the catalog: " + String.join(", ", unknown));
