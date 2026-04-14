@@ -19,7 +19,7 @@ import { OrderApiService } from './order-api.service';
       </div>
       <form class="row" (ngSubmit)="load()">
         <select id="status-filter" name="status" [(ngModel)]="status" (ngModelChange)="load()">
-          <option value="TUTTE">Tutte</option>
+          <option value="">Tutte</option>
           @for (s of statuses; track s[0]) { <option [value]="s[0]">{{ s[1] }}</option> }
         </select>
         <input type="search" name="q" placeholder="Paziente o codice fiscale" [(ngModel)]="query" />
@@ -68,7 +68,7 @@ import { OrderApiService } from './order-api.service';
 export class OrderListComponent {
   private readonly api = inject(OrderApiService);
   readonly statuses = Object.entries(ORDER_STATUS);
-  status = 'TUTTE';
+  status = '';
   query = '';
   reason = '';
   readonly orders = signal<OrderView[]>([]);
