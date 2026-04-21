@@ -1,0 +1,35 @@
+package com.medilab.sample;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.medilab.common.ConflictException;
+import com.medilab.order.OrderStatus;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest
+@Transactional
+class SampleServiceTest {
+
+    @Autowired
+    SampleService service;
+
+    @Test
+    void acceptingTheLastWaitingTubeStartsTheWork() {
+        SampleView first = service.accept("LB00000855");
+        assertThat(first.status()).isEqualTo(Sample.ACCETTATO);
+        assertThat(first.orderStatus()).isEqualTo(OrderStatus.RICHIESTA);
+
+        SampleView last = service.accept("LB00000856");
+        assertThat(last.orderStatus()).isEqualTo(OrderStatus.IN_LAVORAZIONE);
+        assertThat(last.examCodes()).containsExactly("GLU");
+    }
+
+    @Test
+    void aTubeCannotBeAcceptedTwice() {
+        assertThatThrownBy(() -> service.accept("LB00000840")).isInstanceOf(ConflictException.class);
+    }
+}
