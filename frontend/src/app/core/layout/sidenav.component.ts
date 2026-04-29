@@ -9,6 +9,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     <nav class="nav">
       <a routerLink="/richieste" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Richieste</a>
       <a routerLink="/richieste/nuova" routerLinkActive="active">Nuova richiesta</a>
+      <a routerLink="/campioni" routerLinkActive="active">Accettazione campioni</a>
       <a routerLink="/catalogo" routerLinkActive="active">Catalogo esami</a>
     </nav>
   `,

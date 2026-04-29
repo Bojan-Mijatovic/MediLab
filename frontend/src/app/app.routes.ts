@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/orders/order-form.component').then((m) => m.OrderFormComponent),
   },
   {
+    path: 'campioni',
+    loadComponent: () => import('./features/samples/sample-acceptance.component').then((m) => m.SampleAcceptanceComponent),
+  },
+  {
     path: 'catalogo',
     loadComponent: () => import('./features/catalog/exam-catalog.component').then((m) => m.ExamCatalogComponent),
   },
