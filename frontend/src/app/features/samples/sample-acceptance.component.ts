@@ -68,7 +68,8 @@ export class SampleAcceptanceComponent {
   }
 
   scan(): void {
-    const code = this.barcode.trim();
+    // Labels are printed in upper case; a scanner with Caps Lock off, or a code typed by hand, may send lower case.
+    const code = this.barcode.trim().toUpperCase();
     if (!code) return;
     this.message.set('');
     this.api.get(code).subscribe({
