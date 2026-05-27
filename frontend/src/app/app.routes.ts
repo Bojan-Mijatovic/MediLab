@@ -15,6 +15,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/samples/sample-acceptance.component').then((m) => m.SampleAcceptanceComponent),
   },
   {
+    path: 'richieste/:id/risultati',
+    loadComponent: () => import('./features/results/result-entry.component').then((m) => m.ResultEntryComponent),
+  },
+  {
+    path: 'referti/:id',
+    loadComponent: () => import('./features/reports/report-view.component').then((m) => m.ReportViewComponent),
+  },
+  {
     path: 'catalogo',
     loadComponent: () => import('./features/catalog/exam-catalog.component').then((m) => m.ExamCatalogComponent),
   },
