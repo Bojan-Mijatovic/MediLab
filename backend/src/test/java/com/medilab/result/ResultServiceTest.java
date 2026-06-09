@@ -28,6 +28,19 @@ class ResultServiceTest {
     }
 
     @Test
+    void flagsWithTheRangeOfThePatientsSex() {
+        // RL-2026-00058: Ferrari Giulia (F). ALT 38 is above the female range (≤ 33), inside the male one (≤ 41).
+        ResultSheet woman = service.save("RL-2026-00058", List.of(entry("ALT", "38"), entry("GLU", "88")));
+        assertThat(row(woman, "ALT").flag()).isEqualTo(Flags.HIGH);
+        assertThat(row(woman, "ALT").refMax()).isEqualByComparingTo("33");
+        assertThat(row(woman, "GLU").flag()).isEqualTo(Flags.NORMAL);
+
+        // RL-2026-00060: Romano Luca (M). Hb 13.0 is below the male range (≥ 13.5), inside the female one.
+        ResultSheet man = service.save("RL-2026-00060", List.of(entry("HB", "13.0")));
+        assertThat(row(man, "HB").flag()).isEqualTo(Flags.LOW);
+    }
+
+    @Test
     void roundsToTheDecimalsOfTheCatalog() {
         ResultSheet sheet = service.save("RL-2026-00060", List.of(entry("K", "4.26")));
         assertThat(row(sheet, "K").value()).isEqualByComparingTo("4.3");

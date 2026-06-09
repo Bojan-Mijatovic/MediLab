@@ -14,7 +14,8 @@ public final class Flags {
 
     /** The range of the exam for a patient of sex "M" or "F": [min, max]; a missing bound is open. */
     public static BigDecimal[] range(Exam exam, String sex) {
-        boolean female = "FEMALE".equalsIgnoreCase(sex);
+        // MediAgenda registers the sex as "M" or "F" (its PatientRequest); the order keeps that copy.
+        boolean female = "F".equalsIgnoreCase(sex);
         return female
                 ? new BigDecimal[] {exam.getRefMinF(), exam.getRefMaxF()}
                 : new BigDecimal[] {exam.getRefMinM(), exam.getRefMaxM()};
