@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.medilab.common.ConflictException;
+import com.medilab.order.CancelRequest;
+import com.medilab.order.OrderService;
 import com.medilab.order.OrderStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,9 @@ class SampleServiceTest {
 
     @Autowired
     SampleService service;
+
+    @Autowired
+    OrderService orders;
 
     @Test
     void acceptingTheLastWaitingTubeStartsTheWork() {
@@ -31,5 +36,11 @@ class SampleServiceTest {
     @Test
     void aTubeCannotBeAcceptedTwice() {
         assertThatThrownBy(() -> service.accept("LB00000840")).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void aTubeOfACancelledRequestCannotBeAccepted() {
+        orders.cancel("RL-2026-00061", new CancelRequest("Richiesta duplicata"));
+        assertThatThrownBy(() -> service.accept("LB00000850")).isInstanceOf(ConflictException.class);
     }
 }

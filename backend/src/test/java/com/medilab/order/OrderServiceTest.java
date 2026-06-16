@@ -56,9 +56,10 @@ class OrderServiceTest {
     }
 
     @Test
-    void cancelsAWaitingRequest() {
+    void cancelsAWaitingRequestAndItsTubes() {
         OrderView o = service.cancel("RL-2026-00061", new CancelRequest("Paziente non presentato"));
         assertThat(o.status()).isEqualTo(OrderStatus.ANNULLATA);
+        assertThat(o.samples()).extracting(OrderView.SampleRef::status).containsOnly("ANNULLATO");
     }
 
     @Test

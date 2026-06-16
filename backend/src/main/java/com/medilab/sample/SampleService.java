@@ -35,6 +35,9 @@ public class SampleService {
     public SampleView accept(String barcode) {
         Sample sample = find(barcode);
         LabOrder order = order(sample);
+        if (!order.isOpen()) {
+            throw new ConflictException("status: request " + order.getId() + " is " + order.getStatus() + ", its samples cannot be accepted");
+        }
         sample.accept(LocalDateTime.now());
         boolean waiting = samples.findByOrderIdOrderByBarcodeAsc(order.getId()).stream().anyMatch(s -> Sample.ATTESO.equals(s.getStatus()));
         if (!waiting) order.startWork();

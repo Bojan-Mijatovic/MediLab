@@ -71,6 +71,7 @@ public class OrderService {
     public OrderView cancel(String id, CancelRequest request) {
         LabOrder order = find(id);
         order.cancel(request.reason());
+        samples.findByOrderIdOrderByBarcodeAsc(id).forEach(Sample::cancel);
         return view(order);
     }
 
