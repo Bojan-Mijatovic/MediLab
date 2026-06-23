@@ -140,7 +140,7 @@ export class OrderFormComponent {
     if (!p || !this.canSubmit()) return;
     const v = this.form.getRawValue();
     this.api
-      .create({ patientId: p.id, prescriber: v.prescriber, prescriptionCode: v.prescriptionCode.trim().toUpperCase(), urgent: false, examCodes: this.selected() })
+      .create({ patientId: p.id, prescriber: v.prescriber, prescriptionCode: v.prescriptionCode.trim().toUpperCase(), urgent: v.urgent, examCodes: this.selected() })
       .subscribe({
         next: (o) => {
           this.created.set(o);
