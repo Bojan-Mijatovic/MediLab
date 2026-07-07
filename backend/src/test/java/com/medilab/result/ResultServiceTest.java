@@ -53,6 +53,14 @@ class ResultServiceTest {
     }
 
     @Test
+    void validationNeedsAValueForEveryTest() {
+        service.save("RL-2026-00058", List.of(entry("GLU", "88")));
+        assertThatThrownBy(() -> service.validate("RL-2026-00058", new ValidateRequest("Dr.ssa Anna Ferri")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("ALT, AST, CREA");
+    }
+
+    @Test
     void validationReportsTheRequest() {
         service.save("RL-2026-00060", List.of(entry("K", "4.2"), entry("NA", "140"), entry("CREA", "0.95"), entry("HB", "14.1")));
         ResultSheet report = service.validate("RL-2026-00060", new ValidateRequest("Dr. Carlo Riva"));

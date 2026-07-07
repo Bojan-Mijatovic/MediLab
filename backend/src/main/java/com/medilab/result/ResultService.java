@@ -59,11 +59,15 @@ public class ResultService {
         return sheet(order);
     }
 
-    /** Validation: the request is REFERTATA and the report can be printed. */
+    /** Validation: every test needs a value; then the request is REFERTATA and the report can be printed. */
     @Transactional
     public ResultSheet validate(String orderId, ValidateRequest request) {
         LabOrder order = order(orderId);
         List<Result> list = results.findByOrderId(orderId);
+        List<String> missing = order.getExamCodes().stream()
+                .filter(code -> list.stream().noneMatch(r -> r.getExamCode().equals(code) && r.getValue() != null))
+                .sorted().toList();
+        if (!missing.isEmpty()) throw new ConflictException("results: no value yet for " + String.join(", ", missing));
         LocalDateTime now = LocalDateTime.now();
         list.forEach(r -> r.validate(request.validatedBy().trim(), now));
         order.report(now);
