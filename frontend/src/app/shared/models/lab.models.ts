@@ -71,6 +71,7 @@ export interface SampleView {
   status: string;
   acceptedAt: string | null;
   rejectReason: string | null;
+  replacedBy: string | null;
   orderId: string;
   orderStatus: string;
   patientName: string;

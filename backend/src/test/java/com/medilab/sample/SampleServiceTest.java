@@ -43,4 +43,17 @@ class SampleServiceTest {
         orders.cancel("RL-2026-00061", new CancelRequest("Richiesta duplicata"));
         assertThatThrownBy(() -> service.accept("LB00000850")).isInstanceOf(ConflictException.class);
     }
+
+    @Test
+    void aRejectedTubeIsReplacedByANewOne() {
+        SampleView rejected = service.reject("LB00000850", new RejectRequest("Emolizzato"));
+        assertThat(rejected.status()).isEqualTo(Sample.RIFIUTATO);
+        assertThat(rejected.rejectReason()).isEqualTo("Emolizzato");
+        assertThat(rejected.replacedBy()).matches("LB\\d{8}");
+
+        SampleView replacement = service.get(rejected.replacedBy());
+        assertThat(replacement.status()).isEqualTo(Sample.ATTESO);
+        assertThat(replacement.sampleType()).isEqualTo("SIERO");
+        assertThat(service.accept(replacement.barcode()).orderStatus()).isEqualTo(OrderStatus.IN_LAVORAZIONE);
+    }
 }

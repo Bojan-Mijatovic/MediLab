@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * One tube of a request, labelled with a barcode. ATTESO (waiting for the sample) → ACCETTATO at the acceptance
- * desk, or RIFIUTATO (haemolysed, clotted, …); ANNULLATO when the request is cancelled.
+ * desk, or RIFIUTATO (haemolysed, clotted, …) and replaced by a new tube; ANNULLATO when the request is cancelled.
  */
 @Entity
 @Table(name = "samples")
@@ -31,6 +31,8 @@ public class Sample {
     private LocalDateTime acceptedAt;
     @Column(name = "reject_reason")
     private String rejectReason;
+    @Column(name = "replaced_by")
+    private String replacedBy;
 
     protected Sample() {}
 
@@ -55,6 +57,10 @@ public class Sample {
         rejectReason = reason.trim();
     }
 
+    void replaceWith(String newBarcode) {
+        replacedBy = newBarcode;
+    }
+
     public void cancel() {
         if (ATTESO.equals(status)) status = ANNULLATO;
     }
@@ -69,4 +75,5 @@ public class Sample {
     public String getStatus() { return status; }
     public LocalDateTime getAcceptedAt() { return acceptedAt; }
     public String getRejectReason() { return rejectReason; }
+    public String getReplacedBy() { return replacedBy; }
 }

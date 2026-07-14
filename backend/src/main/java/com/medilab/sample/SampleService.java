@@ -44,11 +44,13 @@ public class SampleService {
         return view(sample);
     }
 
-    /** Rejected: haemolysed, clotted, too little, wrong label. */
+    /** Rejected (haemolysed, clotted, too little, wrong label): a new tube with a new barcode replaces it. */
     @Transactional
     public SampleView reject(String barcode, RejectRequest request) {
         Sample sample = find(barcode);
         sample.reject(request.reason());
+        Sample replacement = samples.save(Sample.waiting(samples.nextBarcode(), sample.getOrderId(), sample.getSampleType()));
+        sample.replaceWith(replacement.getBarcode());
         return view(sample);
     }
 
@@ -65,7 +67,7 @@ public class SampleService {
         List<String> examCodes = exams.findAllById(o.getExamCodes()).stream()
                 .filter(e -> e.getSampleType().equals(s.getSampleType()))
                 .map(Exam::getCode).sorted().toList();
-        return new SampleView(s.getBarcode(), s.getSampleType(), s.getStatus(), s.getAcceptedAt(), s.getRejectReason(),
+        return new SampleView(s.getBarcode(), s.getSampleType(), s.getStatus(), s.getAcceptedAt(), s.getRejectReason(), s.getReplacedBy(),
                 o.getId(), o.getStatus(), o.getPatientName(), o.getFiscalCode(), o.isUrgent(), examCodes);
     }
 }

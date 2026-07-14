@@ -10,6 +10,7 @@ public record SampleView(
         String status,
         LocalDateTime acceptedAt,
         String rejectReason,
+        String replacedBy,
         String orderId,
         String orderStatus,
         String patientName,

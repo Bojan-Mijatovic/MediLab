@@ -87,7 +87,7 @@ export class SampleAcceptanceComponent {
 
   reject(s: SampleView): void {
     this.api.reject(s.barcode, this.reason).subscribe({
-      next: (done) => this.next(`${done.barcode} rifiutato (${done.rejectReason})`),
+      next: (done) => this.next(`${done.barcode} rifiutato (${done.rejectReason})${done.replacedBy ? ` · nuova provetta ${done.replacedBy}` : ''}`),
       error: (e) => this.errors.set(apiErrors(e)),
     });
   }
