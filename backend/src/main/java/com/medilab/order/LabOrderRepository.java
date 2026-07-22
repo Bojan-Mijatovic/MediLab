@@ -8,6 +8,8 @@ public interface LabOrderRepository extends JpaRepository<LabOrder, String> {
 
     List<LabOrder> findAllByOrderByRequestedAtDesc();
 
+    List<LabOrder> findByFiscalCodeIgnoreCase(String fiscalCode);
+
     @Query(value = "SELECT NEXT VALUE FOR order_seq", nativeQuery = true)
     long nextNumber();
 }

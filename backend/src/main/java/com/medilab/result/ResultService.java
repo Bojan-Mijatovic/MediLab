@@ -82,6 +82,19 @@ public class ResultService {
         return sheet(order);
     }
 
+    /** Validated results of a patient, newest first; `examCode` is optional. For MediFarma and the other apps. */
+    @Transactional(readOnly = true)
+    public List<PatientResult> ofPatient(String fiscalCode, String examCode) {
+        Map<String, LabOrder> byId = orders.findByFiscalCodeIgnoreCase(fiscalCode).stream().collect(Collectors.toMap(LabOrder::getId, Function.identity()));
+        Map<String, Exam> catalog = exams.findAll().stream().collect(Collectors.toMap(Exam::getCode, Function.identity()));
+        return results.findByOrderIdIn(byId.keySet()).stream()
+                .filter(r -> examCode == null || examCode.isBlank() || examCode.equalsIgnoreCase(r.getExamCode()))
+                .map(r -> new PatientResult(r.getOrderId(), r.getExamCode(), catalog.get(r.getExamCode()).getName(), r.getValue(), r.getUnit(), r.getFlag(),
+                        byId.get(r.getOrderId()).getReportedAt()))
+                .sorted(Comparator.comparing(PatientResult::reportedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
     private LabOrder order(String id) {
         return orders.findById(id).orElseThrow(() -> new NotFoundException("Request", id));
     }

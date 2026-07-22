@@ -68,4 +68,13 @@ class ResultServiceTest {
         assertThat(report.validatedBy()).isEqualTo("Dr. Carlo Riva");
         assertThat(service.report("RL-2026-00060").rows()).hasSize(4);
     }
+
+    @Test
+    void patientResultsAreValidatedAndCarryTheirUnit() {
+        List<PatientResult> crea = service.ofPatient("MRNPLA61S03C351V", "CREA");
+        assertThat(crea).hasSize(1);
+        assertThat(crea.get(0).value()).isEqualByComparingTo("221");
+        assertThat(crea.get(0).unit()).isEqualTo("µmol/L");
+        assertThat(crea.get(0).flag()).isEqualTo(Flags.HIGH);
+    }
 }
