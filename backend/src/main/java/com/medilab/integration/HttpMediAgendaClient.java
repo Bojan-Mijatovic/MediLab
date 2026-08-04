@@ -1,5 +1,6 @@
 package com.medilab.integration;
 
+import com.medilab.common.PeerUnavailableException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -7,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /** MediAgendaClient over MediAgenda's REST API (medisuite.mediagenda.url). */
@@ -32,12 +34,18 @@ public class HttpMediAgendaClient implements MediAgendaClient {
             return Optional.ofNullable(http.get().uri("/api/patients/{id}", id).retrieve().body(PatientInfo.class));
         } catch (HttpClientErrorException.NotFound e) {
             return Optional.empty();
+        } catch (ResourceAccessException e) {
+            throw new PeerUnavailableException("MediAgenda", e);
         }
     }
 
     @Override
     public List<PatientInfo> search(String q) {
-        Page page = http.get().uri("/api/patients?q={q}&page=0&size=8", q).retrieve().body(Page.class);
-        return page == null ? List.of() : page.items();
+        try {
+            Page page = http.get().uri("/api/patients?q={q}&page=0&size=8", q).retrieve().body(Page.class);
+            return page == null ? List.of() : page.items();
+        } catch (ResourceAccessException e) {
+            throw new PeerUnavailableException("MediAgenda", e);
+        }
     }
 }
