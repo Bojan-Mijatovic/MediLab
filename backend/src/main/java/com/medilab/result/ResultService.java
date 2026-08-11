@@ -87,7 +87,7 @@ public class ResultService {
     public List<PatientResult> ofPatient(String fiscalCode, String examCode) {
         Map<String, LabOrder> byId = orders.findByFiscalCodeIgnoreCase(fiscalCode).stream().collect(Collectors.toMap(LabOrder::getId, Function.identity()));
         Map<String, Exam> catalog = exams.findAll().stream().collect(Collectors.toMap(Exam::getCode, Function.identity()));
-        return results.findByOrderIdIn(byId.keySet()).stream()
+        return results.findByOrderIdInAndValidatedTrue(byId.keySet()).stream()
                 .filter(r -> examCode == null || examCode.isBlank() || examCode.equalsIgnoreCase(r.getExamCode()))
                 .map(r -> new PatientResult(r.getOrderId(), r.getExamCode(), catalog.get(r.getExamCode()).getName(), r.getValue(), r.getUnit(), r.getFlag(),
                         byId.get(r.getOrderId()).getReportedAt()))

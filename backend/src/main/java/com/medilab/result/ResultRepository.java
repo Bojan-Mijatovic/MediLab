@@ -8,5 +8,5 @@ public interface ResultRepository extends JpaRepository<Result, Long> {
 
     List<Result> findByOrderId(String orderId);
 
-    List<Result> findByOrderIdIn(Collection<String> orderIds);
+    List<Result> findByOrderIdInAndValidatedTrue(Collection<String> orderIds);
 }

@@ -76,5 +76,8 @@ class ResultServiceTest {
         assertThat(crea.get(0).value()).isEqualByComparingTo("221");
         assertThat(crea.get(0).unit()).isEqualTo("µmol/L");
         assertThat(crea.get(0).flag()).isEqualTo(Flags.HIGH);
+
+        service.save("RL-2026-00058", List.of(entry("CREA", "0.80")));
+        assertThat(service.ofPatient("FRRGLI90E50A794K", null)).isEmpty(); // entered, not validated yet
     }
 }
