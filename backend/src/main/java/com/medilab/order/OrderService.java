@@ -8,6 +8,7 @@ import com.medilab.integration.MediAgendaClient;
 import com.medilab.integration.PatientInfo;
 import com.medilab.sample.Sample;
 import com.medilab.sample.SampleRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -56,13 +57,18 @@ public class OrderService {
         return view(find(id));
     }
 
-    /** Newest first. `status` and `q` (patient name or fiscal code) are optional. */
+    /**
+     * Newest first. `status` and `q` (patient name or fiscal code) are optional; `from`/`to` (inclusive) filter on
+     * the report date, for MediBill's daily import of reported requests.
+     */
     @Transactional(readOnly = true)
-    public List<OrderView> list(String status, String q) {
+    public List<OrderView> list(String status, String q, LocalDate from, LocalDate to) {
         String term = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
         return orders.findAllByOrderByRequestedAtDesc().stream()
                 .filter(o -> status == null || status.isBlank() || status.equalsIgnoreCase(o.getStatus()))
                 .filter(o -> term.isEmpty() || o.getPatientName().toLowerCase(Locale.ROOT).contains(term) || o.getFiscalCode().toLowerCase(Locale.ROOT).contains(term))
+                .filter(o -> from == null || (o.getReportedAt() != null && !o.getReportedAt().toLocalDate().isBefore(from)))
+                .filter(o -> to == null || (o.getReportedAt() != null && !o.getReportedAt().toLocalDate().isAfter(to)))
                 .map(this::view)
                 .toList();
     }

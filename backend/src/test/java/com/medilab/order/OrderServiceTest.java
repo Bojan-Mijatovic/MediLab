@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.medilab.common.BadRequestException;
 import com.medilab.common.ConflictException;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,8 +70,15 @@ class OrderServiceTest {
     }
 
     @Test
+    void listsTheRequestsReportedOnADay() {
+        List<OrderView> day = service.list(OrderStatus.REFERTATA, null, LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 2));
+        assertThat(day).extracting(OrderView::id).containsExactly("RL-2026-00055");
+        assertThat(day.get(0).exams()).extracting(OrderView.ExamRef::tariffCode).contains("90.62.2");
+    }
+
+    @Test
     void searchesByPatientNameOrFiscalCode() {
-        assertThat(service.list(null, "marino")).extracting(OrderView::id).containsExactly("RL-2026-00052");
-        assertThat(service.list("", "frrgli")).extracting(OrderView::id).containsExactly("RL-2026-00058");
+        assertThat(service.list(null, "marino", null, null)).extracting(OrderView::id).containsExactly("RL-2026-00052");
+        assertThat(service.list("", "frrgli", null, null)).extracting(OrderView::id).containsExactly("RL-2026-00058");
     }
 }
