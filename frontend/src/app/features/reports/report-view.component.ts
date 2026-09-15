@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { apiErrors } from '../../core/http/api-errors';
 import { ResultRow, ResultSheet } from '../../shared/models/lab.models';
-import { rangeLabel } from '../../shared/utils/numbers';
+import { formatDecimal, rangeLabel } from '../../shared/utils/numbers';
 import { ResultApiService } from '../results/result-api.service';
 
 /** The report ("referto") of a REFERTATA request, ready to print. */
@@ -30,7 +30,7 @@ import { ResultApiService } from '../results/result-api.service';
             @for (row of r.rows; track row.examCode) {
               <tr>
                 <td>{{ row.name }}</td>
-                <td class="num">{{ row.value }}</td>
+                <td class="num">{{ value(row) }}</td>
                 <td>{{ row.unit }}</td>
                 <td>{{ range(row) }}</td>
                 <td>@if (row.flag && row.flag !== 'N') { <span [class]="'flag ' + row.flag">{{ row.flag }}</span> }</td>
@@ -55,6 +55,10 @@ export class ReportViewComponent {
 
   constructor() {
     this.api.report(this.orderId).subscribe({ next: (r) => this.report.set(r), error: (e) => this.errors.set(apiErrors(e)) });
+  }
+
+  value(row: ResultRow): string {
+    return formatDecimal(row.value, row.decimals);
   }
 
   range(row: ResultRow): string {
