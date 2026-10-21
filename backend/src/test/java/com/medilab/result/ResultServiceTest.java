@@ -73,8 +73,8 @@ class ResultServiceTest {
     void patientResultsAreValidatedAndCarryTheirUnit() {
         List<PatientResult> crea = service.ofPatient("MRNPLA61S03C351V", "CREA");
         assertThat(crea).hasSize(1);
-        assertThat(crea.get(0).value()).isEqualByComparingTo("221");
-        assertThat(crea.get(0).unit()).isEqualTo("µmol/L");
+        assertThat(crea.get(0).value()).isEqualByComparingTo("2.50");
+        assertThat(crea.get(0).unit()).isEqualTo("mg/dL");
         assertThat(crea.get(0).flag()).isEqualTo(Flags.HIGH);
 
         service.save("RL-2026-00058", List.of(entry("CREA", "0.80")));
