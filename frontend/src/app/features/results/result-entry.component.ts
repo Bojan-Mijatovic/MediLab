@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrors } from '../../core/http/api-errors';
 import { ResultEntry, ResultRow, ResultSheet } from '../../shared/models/lab.models';
-import { formatDecimal, rangeLabel } from '../../shared/utils/numbers';
+import { formatDecimal, parseDecimal, rangeLabel } from '../../shared/utils/numbers';
 import { ResultApiService } from './result-api.service';
 
 /**
@@ -88,7 +88,7 @@ export class ResultEntryComponent {
   save(): void {
     const entries: ResultEntry[] = Object.entries(this.values)
       .filter(([, text]) => String(text ?? '').trim() !== '')
-      .map(([examCode, text]) => ({ examCode, value: this.toNumber(text) }));
+      .map(([examCode, text]) => ({ examCode, value: parseDecimal(text) }));
     if (entries.some((e) => Number.isNaN(e.value))) {
       this.errors.set(['Valore non numerico.']);
       return;
@@ -104,10 +104,6 @@ export class ResultEntryComponent {
       next: () => this.router.navigate(['/referti', this.orderId]),
       error: (e) => this.errors.set(apiErrors(e)),
     });
-  }
-
-  private toNumber(text: string): number {
-    return parseFloat(String(text).trim());
   }
 
   private show(s: ResultSheet): void {
