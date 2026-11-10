@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { apiErrors } from '../../core/http/api-errors';
 import { ResultEntry, ResultRow, ResultSheet } from '../../shared/models/lab.models';
-import { formatDecimal, rangeLabel } from '../../shared/utils/numbers';
+import { formatDecimal, parseDecimal, rangeLabel } from '../../shared/utils/numbers';
 import { ResultApiService } from './result-api.service';
 
 /**
@@ -106,8 +106,9 @@ export class ResultEntryComponent {
     });
   }
 
+  /** LAB-23: values are typed (and shown by show()) with the Italian comma, which parseFloat would cut off. */
   private toNumber(text: string): number {
-    return parseFloat(String(text).trim());
+    return parseDecimal(text);
   }
 
   private show(s: ResultSheet): void {
