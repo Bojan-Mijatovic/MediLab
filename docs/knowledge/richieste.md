@@ -17,6 +17,17 @@ Test requests (richieste) for MediAgenda patients. The backend creates a request
 
 ## Known issues
 
+### LAB-10: URGENTE checkbox of Nuova richiesta not saved
+- **Type**: bug
+- **Resolved**: 2026-06-23 by Francesca Lombardi (commit `ca8707e`; ticket closed in Jira as Done)
+- **Symptom**: requests from the emergency ward are marked **Urgente** in the Nuova richiesta form (`/richieste/nuova`), but after CONFERMA they show no URGENTE chip in Richieste (`/richieste`) and are processed with the normal ones. Found in testing (label `COLLAUDO`).
+- **Search terms**: `Urgente`, `URGENTE`, `urgent`, `Nuova richiesta`, `/richieste/nuova`, `Richieste`, `/richieste`, `CONFERMA`, `POST /api/orders`, `urgent: false`, `richiesta urgente non salvata`, `priorità urgente persa`, `chip URGENTE mancante`, `pronto soccorso`, `urgent flag not saved`, `urgent request processed as normal`, `urgent priority lost`
+- **Root cause**: `OrderFormComponent.submit()` built the create payload with a hard-coded `urgent: false` instead of the form's `urgent` value, so every request was sent and stored as non-urgent whatever the checkbox said; the backend stores the flag it receives (`LabOrder` copies `request.urgent()`) (**confirmed**: comment by Francesca Lombardi in LAB-10 and commit `ca8707e`).
+- **Fix**: `submit()` now sends `urgent: v.urgent` from the form value (commit `ca8707e`, file `frontend/src/app/features/orders/order-form.component.ts`). The backend was not changed. Requests created before the fix keep `urgent = false` in `lab_orders`; **assumed** (not in the ticket or commit): urgent requests created while the bug was present would need correcting by hand.
+- **How to verify**: in Nuova richiesta pick a patient and a test, tick **Urgente** and press CONFERMA: the new request shows the red URGENTE chip in Richieste and in Accettazione campioni. The browser test `e2e/tests/orders.smoke.spec.ts` ("nuova richiesta: a MediAgenda patient, a profile and an urgent priority") checks that the create call sends `urgent: true`.
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): build the create payload from the form value rather than literals, and keep the e2e assertion on the payload fields.
+- **Related**: LAB-2 (introduced the Nuova richiesta form and its Urgente checkbox)
+
 ### LAB-9: Tube of a cancelled request can be accepted
 Cancelling a request (`OrderService.cancel`) now also cancels its waiting tubes (`ATTESO` → `ANNULLATO`), commit `3ae6c47`. The full entry is in [Campioni](campioni.md#lab-9-tube-of-a-cancelled-request-can-be-accepted).
 
