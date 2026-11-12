@@ -1,0 +1,13 @@
+# Knowledge base
+
+Known issues of this application, one file per component: the symptom, the confirmed root cause and the fix of each resolved ticket, so the next person who hits the same problem finds it quickly. Search a file for the error text, the screen name or the route.
+
+## Components
+
+| Component | Description |
+|---|---|
+| [Richieste](richieste.md) | Test requests for MediAgenda patients: Richieste list and Nuova richiesta form, requests API |
+
+## Documented tickets
+
+- LAB-3: Error 500 when a test is in a profile and ticked by hand ([Richieste](richieste.md#lab-3-error-500-when-a-test-is-in-a-profile-and-ticked-by-hand)), 2026-04-08
