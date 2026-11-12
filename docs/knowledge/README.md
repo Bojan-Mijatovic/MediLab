@@ -12,6 +12,7 @@ Known issues of this application, one file per component: the symptom, the confi
 
 ## Documented tickets
 
+- LAB-11: Request with a missing value can be validated and reported ([Risultati e referti](risultati-e-referti.md#lab-11-request-with-a-missing-value-can-be-validated-and-reported)), 2026-07-07
 - LAB-10: URGENTE checkbox of Nuova richiesta not saved ([Richieste](richieste.md#lab-10-urgente-checkbox-of-nuova-richiesta-not-saved)), 2026-06-23
 - LAB-9: Tube of a cancelled request can be accepted ([Campioni](campioni.md#lab-9-tube-of-a-cancelled-request-can-be-accepted)), 2026-06-16
 - LAB-8: Women's results flagged with the male reference range ([Risultati e referti](risultati-e-referti.md#lab-8-womens-results-flagged-with-the-male-reference-range)), 2026-06-09

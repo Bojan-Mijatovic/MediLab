@@ -16,6 +16,17 @@ Results of the test requests and the report (referto). At **Inserimento risultat
 
 ## Known issues
 
+### LAB-11: Request with a missing value can be validated and reported
+- **Type**: bug
+- **Resolved**: 2026-07-07 by Giorgio Esposito (commit `39974c0`; ticket closed in Jira as Done)
+- **Symptom**: at Inserimento risultati a request was validated (**VALIDA E REFERTA**) before every test had a value: RL-2026-00029 was validated before Potassio was entered, it became REFERTATA and the Referto was printed with an empty Potassio row.
+- **Search terms**: `Inserimento risultati`, `/richieste/:id/risultati`, `Referto`, `/referti/:id`, `VALIDA E REFERTA`, `validate`, `POST /api/orders/{id}/validate`, `results: no value yet for`, `409`, `REFERTATA`, `Potassio`, `riga vuota nel referto`, `referto con valore mancante`, `validata senza tutti i risultati`, `empty row in report`, `report printed with a missing value`, `request validated before all results entered`
+- **Root cause**: `ResultService.validate` validated every saved result and moved the request to REFERTATA without checking that each test of the request (`order.getExamCodes()`) had a result with a value, so a request with a missing value could be reported (**confirmed**: commit `39974c0` and the comment by Giorgio Esposito in LAB-11).
+- **Fix**: `ResultService.validate` now collects the tests of the request that have no result or a result without a value and, if any, rejects the validation with a `ConflictException` (HTTP 409) `results: no value yet for <codes>` (codes sorted, comma separated); the Inserimento risultati screen shows the API error. Test `ResultServiceTest.validationNeedsAValueForEveryTest` added (commit `39974c0`, files `backend/src/main/java/com/medilab/result/ResultService.java`, `backend/src/test/java/com/medilab/result/ResultServiceTest.java`).
+- **How to verify**: run `ResultServiceTest.validationNeedsAValueForEveryTest`; or, on a request IN_LAVORAZIONE, save a value for only some tests and press VALIDA E REFERTA: the request is not reported and the error `results: no value yet for …` lists the missing tests; after entering all values the validation succeeds and opens the Referto.
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): requests already REFERTATA with a missing value before the fix are not corrected by this change and would need to be checked by hand.
+- **Related**: LAB-7 (introduced results entry, validation and the Referto)
+
 ### LAB-8: Women's results flagged with the male reference range
 - **Type**: bug
 - **Resolved**: 2026-06-09 by Giorgio Esposito (commit `c0c6046`; ticket closed in Jira as Done)
