@@ -2,7 +2,7 @@
 
 Results of the test requests and the report (referto). At **Inserimento risultati** (`/richieste/:id/risultati`) the operator types a value for each test of a request; the backend rounds it to the decimals of the catalog and flags it **L** (below the range), **H** (above) or **N** (inside, bounds included) against the test's reference range for the patient's sex. When every test has a value the request can be validated, and the **Referto** (`/referti/:id`) shows the values with their ranges and flags. The other apps of the suite read validated results through a per-patient results API.
 
-**Code paths**: `backend/src/main/java/com/medilab/result`, `frontend/src/app/features/results`
+**Code paths**: `backend/src/main/java/com/medilab/result`, `frontend/src/app/features/results`, `frontend/src/app/features/reports`
 
 **Key files**:
 - `backend/src/main/java/com/medilab/result/Flags.java`: picks the reference range by sex (`range`) and computes the L / H / N flag (`flag`)
@@ -11,10 +11,22 @@ Results of the test requests and the report (referto). At **Inserimento risultat
 - `backend/src/main/java/com/medilab/result/PatientResultController.java`: results of a patient for the other apps (`GET /api/patients/{fiscalCode}/results`)
 - `frontend/src/app/features/results/result-entry.component.ts`: the Inserimento risultati screen
 - `frontend/src/app/features/results/result-api.service.ts`: frontend client of the results API
+- `frontend/src/app/features/reports/report-view.component.ts`: the Referto screen (`/referti/:id`), prints values and ranges with the number helpers of `shared/utils/numbers.ts`
 
 **People who know it**: Giorgio Esposito (LAB-7, LAB-8, LAB-11, LAB-14, LAB-15: results backend, reference ranges, validation, results API), Francesca Lombardi (LAB-7, LAB-17, LAB-20: Inserimento risultati and Referto screens), Bojan-Mijatovic (LAB-23: decimal comma in result values)
 
 ## Known issues
+
+### LAB-17: Referto prints values with a dot and without decimals
+- **Type**: bug
+- **Resolved**: 2026-09-15 by Francesca Lombardi (commit `6b79cd7`; ticket closed in Jira as Done)
+- **Symptom**: the Referto (`/referti/:id`) printed result values as raw numbers, with a decimal point and without the decimals of the test (e.g. Creatinina `2.5`, TSH `2.1`, a value of `1` printed as `1`), while the reference ranges on the same row were printed in Italian format with the decimals of the test (`0,70 – 1,20`, `0,27 – 4,20`). The ward asked for the same format for values and ranges.
+- **Search terms**: `Referto`, `/referti/:id`, `ReportViewComponent`, `report-view.component.ts`, `formatDecimal`, `rangeLabel`, `virgola decimale`, `punto invece della virgola`, `valore stampato con il punto`, `decimali del referto`, `decimali mancanti`, `Creatinina 2.5`, `decimal comma`, `decimal point on report`, `report value format`, `values printed without decimals`, `value format differs from reference range`
+- **Root cause**: `ReportViewComponent` printed `row.value` directly in the template (`{{ row.value }}`), so Angular rendered the raw JavaScript number (dot, no trailing zeros), while the range column already went through `rangeLabel`, which formats with `formatDecimal` in `it-IT` with `row.decimals` (**confirmed**: commit `6b79cd7` and the comment by Francesca Lombardi in LAB-17).
+- **Fix**: the value column now calls a new `value(row)` method that returns `formatDecimal(row.value, row.decimals)` (from `frontend/src/app/shared/utils/numbers.ts`), so values print as `2,50`, `1,00` like the reference range (commit `6b79cd7`, file `frontend/src/app/features/reports/report-view.component.ts`).
+- **How to verify**: open the Referto of a REFERTATA request with a Creatinina (2 decimals) of 2.5: the value column shows `2,50` and the range `0,70 – 1,20`; a row without a value shows an empty cell (`formatDecimal` returns `''` for null).
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): any other screen or export that shows a result value should go through `formatDecimal` with the test's decimals instead of printing the number directly.
+- **Related**: LAB-7 (introduced the Referto), LAB-23 (the input side: parsing result values typed with a decimal comma at Inserimento risultati, commit `a427822`; **assumed** related by topic only, not by cause)
 
 ### LAB-15: Results API returns results not validated yet
 - **Type**: bug

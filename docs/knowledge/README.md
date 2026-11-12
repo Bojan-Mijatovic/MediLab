@@ -14,6 +14,7 @@ Known issues of this application, one file per component: the symptom, the confi
 
 ## Documented tickets
 
+- LAB-17: Referto prints values with a dot and without decimals ([Risultati e referti](risultati-e-referti.md#lab-17-referto-prints-values-with-a-dot-and-without-decimals)), 2026-09-15
 - LAB-15: Results API returns results not validated yet ([Risultati e referti](risultati-e-referti.md#lab-15-results-api-returns-results-not-validated-yet)), 2026-08-11
 - LAB-13: Patient search shows "Errore 500" when MediAgenda is down ([Integrazione MediAgenda](integrazione-mediagenda.md#lab-13-patient-search-shows-errore-500-when-mediagenda-is-down)), 2026-08-04
 - LAB-12: Request stuck in "Richiesta" after a tube is rejected ([Campioni](campioni.md#lab-12-request-stuck-in-richiesta-after-a-tube-is-rejected)), 2026-07-14
