@@ -6,9 +6,11 @@ Known issues of this application, one file per component: the symptom, the confi
 
 | Component | Description |
 |---|---|
+| [Campioni](campioni.md) | Tubes of the requests and the Accettazione campioni desk: scan the barcode, accept or reject, tubes API |
 | [Richieste](richieste.md) | Test requests for MediAgenda patients: Richieste list and Nuova richiesta form, requests API |
 
 ## Documented tickets
 
+- LAB-6: "Sample not found" for a barcode typed in lower case ([Campioni](campioni.md#lab-6-sample-not-found-for-a-barcode-typed-in-lower-case)), 2026-05-06
 - LAB-4: Richieste list empty until a status is chosen ([Richieste](richieste.md#lab-4-richieste-list-empty-until-a-status-is-chosen)), 2026-04-14
 - LAB-3: Error 500 when a test is in a profile and ticked by hand ([Richieste](richieste.md#lab-3-error-500-when-a-test-is-in-a-profile-and-ticked-by-hand)), 2026-04-08
