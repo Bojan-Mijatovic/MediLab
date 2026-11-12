@@ -16,6 +16,17 @@ Results of the test requests and the report (referto). At **Inserimento risultat
 
 ## Known issues
 
+### LAB-15: Results API returns results not validated yet
+- **Type**: bug
+- **Resolved**: 2026-08-11 by Giorgio Esposito (commit `5384b48`; ticket closed in Jira as Done)
+- **Symptom**: MediFarma showed a renal warning for a creatinine (CREA) that the laboratory had entered by mistake and corrected before validating it. The per-patient results API for the other apps of the suite (`GET /api/patients/{fiscalCode}/results?exam=CREA`) returned values that were only entered at Inserimento risultati and not validated yet. Found in acceptance testing (label `COLLAUDO`).
+- **Search terms**: `GET /api/patients/{fiscalCode}/results`, `results API`, `API risultati`, `PatientResultController`, `ResultService.ofPatient`, `MediFarma`, `creatinina`, `creatinine`, `CREA`, `renal check`, `controllo renale`, `avviso renale`, `risultato non validato`, `valore corretto prima della validazione`, `unvalidated result returned`, `results API returns results not validated`, `wrong renal warning in MediFarma`, `validated`
+- **Root cause**: `ResultService.ofPatient` (introduced by LAB-14) loaded the patient's results with `ResultRepository.findByOrderIdIn`, which returns every saved result whether validated or not, although the API is meant to give only validated results (as the `PatientResultController` Javadoc states); so a value typed at Inserimento risultati was visible to MediFarma before the laboratory validated it, including values later corrected (**confirmed**: commit `5384b48` and the comment by Giorgio Esposito in LAB-15).
+- **Fix**: the repository query was replaced by `findByOrderIdInAndValidatedTrue`, and `ResultService.ofPatient` uses it, so the API returns only results with `validated = true`; `ResultServiceTest.patientResultsAreValidatedAndCarryTheirUnit` now checks that a value saved but not validated is not returned (commit `5384b48`, files `backend/src/main/java/com/medilab/result/ResultRepository.java`, `backend/src/main/java/com/medilab/result/ResultService.java`, `backend/src/test/java/com/medilab/result/ResultServiceTest.java`).
+- **How to verify**: run `ResultServiceTest.patientResultsAreValidatedAndCarryTheirUnit`; or save a CREA value for a request at Inserimento risultati without validating it, call `GET /api/patients/{fiscalCode}/results?exam=CREA` for that patient: the value is not listed; after VALIDA E REFERTA it appears.
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): any new query that exposes results outside the laboratory (other APIs, exports) should filter on `validated`; MediFarma may have cached or acted on unvalidated values read before the fix.
+- **Related**: LAB-14 (introduced the results API for the other apps), FAR-14 (the MediFarma side: renal check warning for a creatinine the laboratory corrected), LAB-11 (validation rules of a request)
+
 ### LAB-11: Request with a missing value can be validated and reported
 - **Type**: bug
 - **Resolved**: 2026-07-07 by Giorgio Esposito (commit `39974c0`; ticket closed in Jira as Done)
