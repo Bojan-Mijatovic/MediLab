@@ -17,6 +17,17 @@ Test requests (richieste) for MediAgenda patients. The backend creates a request
 
 ## Known issues
 
+### LAB-4: Richieste list empty until a status is chosen
+- **Type**: bug
+- **Resolved**: 2026-04-14 by Francesca Lombardi (commit `8928789`; ticket closed in Jira as Done)
+- **Symptom**: opening Richieste (`/richieste`) the table shows "Nessuna richiesta." even though requests exist. Choosing a status such as "In lavorazione" shows the matching requests; switching back to "Tutte" empties the list again. Found in testing (label `COLLAUDO`).
+- **Search terms**: `Nessuna richiesta`, `Richieste`, `/richieste`, `Tutte`, `TUTTE`, `status=TUTTE`, `status-filter`, `In lavorazione`, `GET /api/orders`, `lista richieste vuota`, `richieste non visualizzate`, `requests list empty`, `no requests shown`, `status filter All shows nothing`, `filtro stato`
+- **Root cause**: the "Tutte" option of the status filter had the value `TUTTE` (also the component's initial `status`), so `OrderApiService.list` sent `GET /api/orders?status=TUTTE`; `OrderService.list` keeps only requests whose status equals the filter (ignoring case), and no request has status `TUTTE`, so the list came back empty (**confirmed**: comment by Francesca Lombardi in LAB-4 and commit `8928789`; the backend filter behaviour is read from `OrderService.list`).
+- **Fix**: the "Tutte" option now has an empty value and the initial `status` is `''`; `OrderApiService.list` already leaves an empty status out of the query, so the backend returns every request (commit `8928789`, file `frontend/src/app/features/orders/order-list.component.ts`). The backend was not changed.
+- **How to verify**: open Richieste with requests in different statuses: all are listed with "Tutte" selected; pick "In lavorazione" then "Tutte" again and every request comes back. The browser test `e2e/tests/orders.smoke.spec.ts` ("richieste: the list shows every request, newest first, and filters by status") checks that the first list call sends an empty status.
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): an "all" option of any filter should use an empty value rather than a sentinel string, because the backend treats any non-blank `status` as a real filter.
+- **Related**: LAB-2 (introduced the Richieste list and its status filter)
+
 ### LAB-3: Error 500 when a test is in a profile and ticked by hand
 - **Type**: bug
 - **Resolved**: 2026-04-08 by Luca Bianchi (commit `149ee62`; ticket closed in Jira on 2026-11-07)

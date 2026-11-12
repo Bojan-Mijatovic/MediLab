@@ -10,4 +10,5 @@ Known issues of this application, one file per component: the symptom, the confi
 
 ## Documented tickets
 
+- LAB-4: Richieste list empty until a status is chosen ([Richieste](richieste.md#lab-4-richieste-list-empty-until-a-status-is-chosen)), 2026-04-14
 - LAB-3: Error 500 when a test is in a profile and ticked by hand ([Richieste](richieste.md#lab-3-error-500-when-a-test-is-in-a-profile-and-ticked-by-hand)), 2026-04-08
