@@ -7,11 +7,14 @@ Known issues of this application, one file per component: the symptom, the confi
 | Component | Description |
 |---|---|
 | [Campioni](campioni.md) | Tubes of the requests and the Accettazione campioni desk: scan the barcode, accept or reject, tubes API |
+| [Integrazione MediAgenda](integrazione-mediagenda.md) | MediAgenda patient registry client: patient search for Nuova richiesta (`/api/mediagenda/patients`), MediAgenda down reported as 502 |
 | [Richieste](richieste.md) | Test requests for MediAgenda patients: Richieste list and Nuova richiesta form, requests API |
 | [Risultati e referti](risultati-e-referti.md) | Inserimento risultati, reference ranges and L/H/N flags by sex, validation, Referto and results API |
+| [Shared (forms, values, layout)](shared-forms-values-layout.md) | API error handling (backend `common`, frontend `apiErrors`), layout, form validators, patient picker |
 
 ## Documented tickets
 
+- LAB-13: Patient search shows "Errore 500" when MediAgenda is down ([Integrazione MediAgenda](integrazione-mediagenda.md#lab-13-patient-search-shows-errore-500-when-mediagenda-is-down)), 2026-08-04
 - LAB-12: Request stuck in "Richiesta" after a tube is rejected ([Campioni](campioni.md#lab-12-request-stuck-in-richiesta-after-a-tube-is-rejected)), 2026-07-14
 - LAB-11: Request with a missing value can be validated and reported ([Risultati e referti](risultati-e-referti.md#lab-11-request-with-a-missing-value-can-be-validated-and-reported)), 2026-07-07
 - LAB-10: URGENTE checkbox of Nuova richiesta not saved ([Richieste](richieste.md#lab-10-urgente-checkbox-of-nuova-richiesta-not-saved)), 2026-06-23
