@@ -12,6 +12,7 @@ Known issues of this application, one file per component: the symptom, the confi
 
 ## Documented tickets
 
+- LAB-9: Tube of a cancelled request can be accepted ([Campioni](campioni.md#lab-9-tube-of-a-cancelled-request-can-be-accepted)), 2026-06-16
 - LAB-8: Women's results flagged with the male reference range ([Risultati e referti](risultati-e-referti.md#lab-8-womens-results-flagged-with-the-male-reference-range)), 2026-06-09
 - LAB-6: "Sample not found" for a barcode typed in lower case ([Campioni](campioni.md#lab-6-sample-not-found-for-a-barcode-typed-in-lower-case)), 2026-05-06
 - LAB-4: Richieste list empty until a status is chosen ([Richieste](richieste.md#lab-4-richieste-list-empty-until-a-status-is-chosen)), 2026-04-14

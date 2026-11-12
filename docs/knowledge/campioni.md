@@ -15,6 +15,17 @@ Tubes (campioni) of the test requests and the acceptance desk. Each request gets
 
 ## Known issues
 
+### LAB-9: Tube of a cancelled request can be accepted
+- **Type**: bug
+- **Resolved**: 2026-06-16 by Alessandro Moretti (commit `3ae6c47`; ticket closed in Jira as Done)
+- **Symptom**: request RL-2026-00034 was cancelled (duplicate), but its tube arrived anyway. At Accettazione campioni (`/campioni`) the tube was scanned and **ACCETTA** worked: the request showed "In lavorazione" again and appeared in the worklist.
+- **Search terms**: `Accettazione campioni`, `/campioni`, `ACCETTA`, `POST /api/samples/{barcode}/accept`, `ANNULLATA`, `ANNULLATO`, `ATTESO`, `IN_LAVORAZIONE`, `In lavorazione`, `richiesta annullata`, `campione di richiesta annullata accettato`, `provetta accettata dopo annullamento`, `cancelled request accepted`, `tube of cancelled request accepted`, `cancelled request back in worklist`, `its samples cannot be accepted`
+- **Root cause**: two gaps. `OrderService.cancel` set the request to `ANNULLATA` but left its tubes `ATTESO`, and `SampleService.accept` accepted a waiting tube without checking the status of its request, so a tube of a cancelled request could still be accepted and the request was treated as in work again (**confirmed**: comment by Alessandro Moretti in LAB-9 and commit `3ae6c47`). **Assumed**: `LabOrder.startWork()` only moves a request from `RICHIESTA` to `IN_LAVORAZIONE`, and the commit does not show exactly how an `ANNULLATA` request ended up "In lavorazione"; the ticket and commit message report it as the observed behaviour.
+- **Fix**: `OrderService.cancel` now also cancels the request's tubes (`Sample.cancel()` turns `ATTESO` tubes into `ANNULLATO`), and `SampleService.accept` refuses a tube whose request is not open (`LabOrder.isOpen()`: `RICHIESTA` or `IN_LAVORAZIONE`) with a `ConflictException` (HTTP 409): "status: request <id> is <status>, its samples cannot be accepted". New tests `OrderServiceTest.cancelsAWaitingRequestAndItsTubes` and `SampleServiceTest.aTubeOfACancelledRequestCannotBeAccepted` (commit `3ae6c47`, files `backend/src/main/java/com/medilab/order/OrderService.java`, `backend/src/main/java/com/medilab/sample/SampleService.java` and the two test classes).
+- **How to verify**: cancel a request in status "Richiesta", then scan one of its tubes at `/campioni` and press ACCETTA: the screen shows the error "status: request … is ANNULLATA, its samples cannot be accepted" and the request stays cancelled; its tubes are `ANNULLATO`. Or run the two tests above.
+- **Prevent recurrence**: **assumed** (not in the ticket or commit): any new action on a tube (reject, results) should check `LabOrder.isOpen()` on its request, as `SampleService.accept` does since commit `3ae6c47`, and any new way to close a request should update its waiting tubes. Requests cancelled before this fix may still have `ATTESO` tubes in the database; the accept check now blocks them anyway.
+- **Related**: LAB-5 (introduced the tube acceptance API and screen); [Richieste](richieste.md#lab-9-tube-of-a-cancelled-request-can-be-accepted) (the cancel side of the fix)
+
 ### LAB-6: "Sample not found" for a barcode typed in lower case
 - **Type**: bug
 - **Resolved**: 2026-05-06 by Francesca Lombardi (commit `e05dd0d`; ticket closed in Jira as Done)

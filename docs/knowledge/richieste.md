@@ -17,6 +17,9 @@ Test requests (richieste) for MediAgenda patients. The backend creates a request
 
 ## Known issues
 
+### LAB-9: Tube of a cancelled request can be accepted
+Cancelling a request (`OrderService.cancel`) now also cancels its waiting tubes (`ATTESO` → `ANNULLATO`), commit `3ae6c47`. The full entry is in [Campioni](campioni.md#lab-9-tube-of-a-cancelled-request-can-be-accepted).
+
 ### LAB-4: Richieste list empty until a status is chosen
 - **Type**: bug
 - **Resolved**: 2026-04-14 by Francesca Lombardi (commit `8928789`; ticket closed in Jira as Done)
