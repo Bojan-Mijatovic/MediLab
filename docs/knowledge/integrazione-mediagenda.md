@@ -18,6 +18,17 @@ MediLab has no patient registry of its own: patients come from MediAgenda, anoth
 
 ## Known issues
 
+### LAB-19: Request made for the previously picked patient
+- **Type**: bug
+- **Resolved**: 2026-09-24 by Francesca Lombardi (commit `a7f4540`; ticket closed in Jira as Done on 2026-11-07)
+- **Symptom**: in Nuova richiesta (`/richieste/nuova`) the operator picked the wrong patient ("Rossi Mario") from the **Paziente** suggestions, then typed another last name ("Romano") in the field and pressed **CONFERMA** without picking from the list again: the request was created for the first patient (Rossi Mario). The field showed the new text, but the form still held the old patient. Found in testing (label `COLLAUDO`), priority High.
+- **Search terms**: `Nuova richiesta`, `/richieste/nuova`, `Paziente`, `Cognome o codice fiscale (MediAgenda)`, `patient-search`, `CONFERMA`, `POST /api/orders`, `patientId`, `PatientPickerComponent`, `onInput`, `picked`, `richiesta creata per il paziente sbagliato`, `paziente precedente`, `paziente modificato ma non aggiornato`, `paziente scelto rimane`, `wrong patient`, `request made for the previously picked patient`, `patient field edited but old patient kept`, `stale patient selection`
+- **Root cause**: `PatientPickerComponent` emitted `picked` only when a suggestion was chosen (`pick(p)`); `onInput()` updated the text and searched again but did not tell the form that the chosen patient was no longer valid, so `OrderFormComponent` kept the previous patient in its `patient` signal and `submit()` sent its `patientId` (**confirmed**: commit `a7f4540` and the resolver's comment by Francesca Lombardi in LAB-19).
+- **Fix**: `onInput()` now clears the chosen patient and emits `picked(null)` as soon as the text is edited after a pick, so the form has no patient (CONFERMA disabled, since `canSubmit()` requires a patient) until one is picked again from the suggestions (commit `a7f4540`, file `frontend/src/app/shared/components/patient-picker/patient-picker.component.ts`). The backend was not changed. **Assumed** (not in the ticket or commit): requests created while the bug was present may be attached to the wrong patient and would need checking and correcting by hand.
+- **How to verify**: in Nuova richiesta type at least 2 letters in Paziente, pick a patient (the line with name, fiscal code and sex appears under the field), then type one more character: the patient line disappears and CONFERMA is disabled; pick another patient and confirm: the new request in Richieste (`/richieste`) is for the second patient. No automated test was added by the fix.
+- **Prevent recurrence**: the resolver's comment notes the same pattern as "the Struttura field fix in MediAgenda", and BIL-17 (Esenzioni, MediBill) had the same symptom: a picker field must drop its selection whenever its text is edited. **Assumed** (not in the ticket or commit): a browser test in `e2e/tests/orders.smoke.spec.ts` that picks, edits the text and checks that CONFERMA is disabled would catch a regression.
+- **Related**: LAB-2 (introduced the patient picker and Nuova richiesta), BIL-17 (same problem in the Esenzioni picker of MediBill), LAB-13 (patient picker, MediAgenda down)
+
 ### LAB-13: Patient search shows "Errore 500" when MediAgenda is down
 - **Type**: bug
 - **Resolved**: 2026-08-04 by Luca Bianchi (commit `5d231f7`; ticket closed in Jira as Done)

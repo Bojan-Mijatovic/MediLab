@@ -7,13 +7,14 @@ Known issues of this application, one file per component: the symptom, the confi
 | Component | Description |
 |---|---|
 | [Campioni](campioni.md) | Tubes of the requests and the Accettazione campioni desk: scan the barcode, accept or reject, tubes API |
-| [Integrazione MediAgenda](integrazione-mediagenda.md) | MediAgenda patient registry client: patient search for Nuova richiesta (`/api/mediagenda/patients`), MediAgenda down reported as 502 |
+| [Integrazione MediAgenda](integrazione-mediagenda.md) | MediAgenda patient registry client: patient search for Nuova richiesta (`/api/mediagenda/patients`), MediAgenda down reported as 502, Paziente picker selection |
 | [Richieste](richieste.md) | Test requests for MediAgenda patients: Richieste list and Nuova richiesta form, requests API |
 | [Risultati e referti](risultati-e-referti.md) | Inserimento risultati, reference ranges and L/H/N flags by sex, validation, Referto and results API |
 | [Shared (forms, values, layout)](shared-forms-values-layout.md) | API error handling (backend `common`, frontend `apiErrors`), layout, form validators, patient picker |
 
 ## Documented tickets
 
+- LAB-19: Request made for the previously picked patient ([Integrazione MediAgenda](integrazione-mediagenda.md#lab-19-request-made-for-the-previously-picked-patient)), 2026-09-24
 - LAB-17: Referto prints values with a dot and without decimals ([Risultati e referti](risultati-e-referti.md#lab-17-referto-prints-values-with-a-dot-and-without-decimals)), 2026-09-15
 - LAB-15: Results API returns results not validated yet ([Risultati e referti](risultati-e-referti.md#lab-15-results-api-returns-results-not-validated-yet)), 2026-08-11
 - LAB-13: Patient search shows "Errore 500" when MediAgenda is down ([Integrazione MediAgenda](integrazione-mediagenda.md#lab-13-patient-search-shows-errore-500-when-mediagenda-is-down)), 2026-08-04

@@ -17,6 +17,9 @@ Test requests (richieste) for MediAgenda patients. The backend creates a request
 
 ## Known issues
 
+### LAB-19: Request made for the previously picked patient
+Editing the Paziente text after a pick now clears the patient in Nuova richiesta (`PatientPickerComponent.onInput()` emits `null`), commit `a7f4540`. The full entry is in [Integrazione MediAgenda](integrazione-mediagenda.md#lab-19-request-made-for-the-previously-picked-patient).
+
 ### LAB-10: URGENTE checkbox of Nuova richiesta not saved
 - **Type**: bug
 - **Resolved**: 2026-06-23 by Francesca Lombardi (commit `ca8707e`; ticket closed in Jira as Done)

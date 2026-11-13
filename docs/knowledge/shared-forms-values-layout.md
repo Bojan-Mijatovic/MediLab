@@ -16,5 +16,8 @@ Code shared by every screen and API. On the backend, `com.medilab.common` holds 
 
 ## Known issues
 
+### LAB-19: Request made for the previously picked patient
+The patient picker (`patient-picker.component.ts`) now emits `picked(null)` when its text is edited after a pick, commit `a7f4540`. The full entry is in [Integrazione MediAgenda](integrazione-mediagenda.md#lab-19-request-made-for-the-previously-picked-patient).
+
 ### LAB-13: Patient search shows "Errore 500" when MediAgenda is down
 `GlobalExceptionHandler` now maps the new `PeerUnavailableException` to HTTP 502 `PEER_UNAVAILABLE` ("MediAgenda is not reachable: …"), commit `5d231f7`. The full entry is in [Integrazione MediAgenda](integrazione-mediagenda.md#lab-13-patient-search-shows-errore-500-when-mediagenda-is-down).
