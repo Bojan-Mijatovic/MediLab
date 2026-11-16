@@ -30,6 +30,8 @@ test('risultati: Enter moves to the next value, and validation opens the report'
   await typeResult(page, 'NA', '140');
   await page.locator('#save-results').click();
   await expect(page.locator('#result-message')).toContainText('Risultati salvati');
+  // The doctor signs before validating (LAB-24: the signature is no longer pre-filled).
+  await page.locator('#validated-by').fill('Dr.ssa Anna Ferri');
   await page.locator('#validate-results').click();
 
   await expect(page).toHaveURL(/\/referti\/RL-2026-00060$/);

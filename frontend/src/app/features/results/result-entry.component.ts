@@ -67,7 +67,8 @@ export class ResultEntryComponent {
   readonly errors = signal<string[]>([]);
   /** The text typed for each test code. */
   values: Record<string, string> = {};
-  validatedBy = 'Dr.ssa Anna Ferri';
+  /** Typed by the doctor who validates: empty until then, so VALIDA stays disabled (LAB-24: it was pre-filled). */
+  validatedBy = '';
 
   constructor() {
     this.api.sheet(this.orderId).subscribe({ next: (s) => this.show(s), error: (e) => this.errors.set(apiErrors(e)) });
