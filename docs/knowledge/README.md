@@ -14,6 +14,7 @@ Known issues of this application, one file per component: the symptom, the confi
 
 ## Documented tickets
 
+- LAB-24: Report pre-signed with a fixed doctor name ([Risultati e referti](risultati-e-referti.md#lab-24-report-pre-signed-with-a-fixed-doctor-name)), 2026-11-16
 - LAB-23: Values typed with a decimal comma saved without decimals ([Risultati e referti](risultati-e-referti.md#lab-23-values-typed-with-a-decimal-comma-saved-without-decimals)), 2026-11-10
 - LAB-19: Request made for the previously picked patient ([Integrazione MediAgenda](integrazione-mediagenda.md#lab-19-request-made-for-the-previously-picked-patient)), 2026-09-24
 - LAB-17: Referto prints values with a dot and without decimals ([Risultati e referti](risultati-e-referti.md#lab-17-referto-prints-values-with-a-dot-and-without-decimals)), 2026-09-15
